@@ -3,7 +3,6 @@ package com.example.qatests.tests;
 import com.example.qatests.config.ConfigLoader;
 import com.example.qatests.steps.ReqresSteps;
 import com.example.qatests.utils.LoggingConfigurator;
-import io.qameta.allure.Step;
 import io.restassured.RestAssured;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
@@ -32,11 +31,9 @@ public abstract class BaseReqresTest {
 
     @BeforeAll
     static void globalSetup() {
-        // Убрали throws Exception — JUnit 5 этого не любит
         try {
             LoggingConfigurator.configureGlobalLogging(com.example.qatests.config.LogLevel.ALL);
         } catch (Exception e) {
-            // Если логирование не получилось — хотя бы залогируем ошибку в консоль
             System.err.println("Не удалось настроить глобальное логирование: " + e.getMessage());
         }
     }

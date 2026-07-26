@@ -1,7 +1,8 @@
 package com.example.qatests.tests;
 
-import com.example.qatests.utils.DatabaseHelper;
 import com.example.qatests.config.Config;
+import com.example.qatests.utils.DatabaseHelper;
+import io.qameta.allure.Allure;
 import io.restassured.RestAssured;
 import org.junit.jupiter.api.Test;
 import static org.hamcrest.Matchers.equalTo;
@@ -10,11 +11,7 @@ import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInC
 
 /**
  * Интеграционные тесты: демонстрация связки API + БД.
- *
- * Наследуется от BaseTest:
- * - БД: init() в @BeforeAll, cleanup() в @AfterEach
- * - RestAssured: baseURI из Config.REQRES_BASE_URL в @BeforeEach
- * - API-ключ: из ENV или fallback из Config
+ * Все тесты снабжены Allure-шагами для понятного отчёта.
  */
 public class PlaceholderIntegrationTests extends BasePlaceholderTest {
 
@@ -24,16 +21,19 @@ public class PlaceholderIntegrationTests extends BasePlaceholderTest {
      */
     @Test
     void getUser_shouldReturnStatusCode200() {
-        // Используем URL и эндпоинт из Config
-        RestAssured.baseURI = Config.JSON_PLACEHOLDER_BASE_URL;
+        Allure.step(
+                "Smoke-проверка пользователя через JSONPlaceholder: ожидаем статус 200 и имя " + Config.EXPECTED_USER_NAME,
+                () -> {
+                    RestAssured.baseURI = Config.JSON_PLACEHOLDER_BASE_URL;
 
-        RestAssured.given()
-                .when()
-                // Эндпоинт тоже из Config + динамический ID (если захочешь менять)
-                .get(Config.JSON_PLACEHOLDER_USERS_PATH + "/" + Config.EXPECTED_USER_ID)
-                .then()
-                .statusCode(200)
-                .body("name", equalTo(Config.EXPECTED_USER_NAME));
+                    RestAssured.given()
+                            .when()
+                            .get(Config.JSON_PLACEHOLDER_USERS_PATH + "/" + Config.EXPECTED_USER_ID)
+                            .then()
+                            .statusCode(200)
+                            .body("name", equalTo(Config.EXPECTED_USER_NAME));
+                }
+        );
     }
 
     /**
@@ -42,8 +42,13 @@ public class PlaceholderIntegrationTests extends BasePlaceholderTest {
      */
     @Test
     void verifyPostsCountViaJoinAndAggregation() throws Exception {
-        int postsCount = DatabaseHelper.getPostsCountForUser(Config.EXPECTED_USER_ID);
-        assertEquals(2, postsCount, "У пользователя " + Config.EXPECTED_USER_ID + " должно быть ровно 2 поста");
+        Allure.step(
+                "Интеграционная проверка количества постов пользователя через SQL: ожидаем ровно 2 поста для пользователя " + Config.EXPECTED_USER_ID,
+                () -> {
+                    int postsCount = DatabaseHelper.getPostsCountForUser(Config.EXPECTED_USER_ID);
+                    assertEquals(2, postsCount, "У пользователя " + Config.EXPECTED_USER_ID + " должно быть ровно 2 поста");
+                }
+        );
     }
 
     /**
@@ -51,12 +56,17 @@ public class PlaceholderIntegrationTests extends BasePlaceholderTest {
      */
     @Test
     void verifyJsonSchemaForUser() {
-        RestAssured.baseURI = Config.JSON_PLACEHOLDER_BASE_URL;
-        RestAssured.given()
-                .when()
-                .get(Config.JSON_PLACEHOLDER_USERS_PATH + "/" + Config.EXPECTED_USER_ID)
-                .then()
-                .assertThat()
-                .body(matchesJsonSchemaInClasspath("schemas/user_response.json"));//берем схему из папки resources
+        Allure.step(
+                "Контрактная проверка ответа пользователя по JSON-схеме: ожидаем соответствие схеме schemas/user_response.json",
+                () -> {
+                    RestAssured.baseURI = Config.JSON_PLACEHOLDER_BASE_URL;
+                    RestAssured.given()
+                            .when()
+                            .get(Config.JSON_PLACEHOLDER_USERS_PATH + "/" + Config.EXPECTED_USER_ID)
+                            .then()
+                            .assertThat()
+                            .body(matchesJsonSchemaInClasspath("schemas/user_response.json"));
+                }
+        );
     }
 }

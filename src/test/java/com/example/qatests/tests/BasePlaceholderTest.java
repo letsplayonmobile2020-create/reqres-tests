@@ -9,12 +9,21 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 
+/**
+ * Базовый класс для интеграционных тестов JSONPlaceholder.
+ *
+ * Отвечает за:
+ * - настройку глобального логирования
+ * - инициализацию БД (один раз на весь класс)
+ * - установку baseURI для RestAssured перед каждым тестом
+ * - очистку БД после каждого теста
+ */
 public abstract class BasePlaceholderTest {
 
     @BeforeAll
     static void globalSetup() throws Exception {
         LoggingConfigurator.configureGlobalLogging(LogLevel.ALL);
-        DatabaseHelper.init();  // БД нужна для валидаций под Placeholder
+        DatabaseHelper.init();
     }
 
     @BeforeEach
@@ -24,10 +33,6 @@ public abstract class BasePlaceholderTest {
 
     @AfterEach
     void tearDown() throws Exception {
-        DatabaseHelper.cleanup();  // Очистка после каждого теста
-    }
-
-    protected String getApiKey() {
-        return ConfigLoader.getApiKey("REQRES_API_KEY");
+        DatabaseHelper.cleanup();
     }
 }
