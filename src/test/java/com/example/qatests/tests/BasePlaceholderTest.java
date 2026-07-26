@@ -1,5 +1,6 @@
 package com.example.qatests.tests;
 
+import com.example.qatests.steps.PlaceholderSteps;
 import com.example.qatests.utils.DatabaseHelper;
 import com.example.qatests.config.ConfigLoader;
 import com.example.qatests.config.LogLevel;
@@ -20,6 +21,8 @@ import org.junit.jupiter.api.BeforeEach;
  */
 public abstract class BasePlaceholderTest {
 
+    protected PlaceholderSteps steps;
+
     @BeforeAll
     static void globalSetup() throws Exception {
         LoggingConfigurator.configureGlobalLogging(LogLevel.ALL);
@@ -29,6 +32,10 @@ public abstract class BasePlaceholderTest {
     @BeforeEach
     void setUp() {
         RestAssured.baseURI = ConfigLoader.getPlaceholderBaseUri();
+        steps = new PlaceholderSteps(
+                ConfigLoader.getPlaceholderBaseUri(),
+                ConfigLoader.getReqresBaseUri()
+        );
     }
 
     @AfterEach
