@@ -11,8 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -22,4 +21,15 @@ jobs:
           cache: maven
 
       - name: Build with Maven and run tests
-        run: mvn -B test --file pom.xml
+        run: mvn clean test
+
+      # <--- ЭТО НОВОЕ: Генерируем HTML-отчёт Allure из папки allure-results
+      - name: Generate Allure Report
+        run: mvn allure:report
+
+      # <--- ЭТО НОВОЕ: Сохраняем папку с отчётом как артефакт, чтобы ты мог её скачать
+      - name: Upload Allure Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: target/site/allure-maven-plugin/
