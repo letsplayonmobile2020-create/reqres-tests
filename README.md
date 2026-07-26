@@ -1,3 +1,5 @@
+## Статус сборки
+![Java CI with Maven](https://github.com/letsplayonmobile2020-create/reqres-tests/actions/workflows/maven.yml/badge.svg)
 # QA Automation Project (Reqres API)
 
 Проект автотестов на стеке: **Java 17**, **JUnit 5**, **RestAssured**, **Allure Report**, **Maven**.
@@ -201,3 +203,5 @@ mvn allure:report
 4. Добавь в Git: в IntelliJ вкладка **Git → Commit**, убедись, что `README.md` в списке.
 5. Напиши сообщение коммита: `feat: expand README with run scenarios, CI, Allure and stability strategy`.
 6. Сделай **Push**.
+
+
