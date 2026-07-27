@@ -2,7 +2,7 @@ name: Java CI with Maven
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "feature/*" ]
   pull_request:
     branches: [ "main" ]
 
@@ -20,17 +20,14 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      # Если тесты падают — пайплайн не останавливается сразу
       - name: Build with Maven and run tests
         run: mvn clean test
         continue-on-error: true
 
-      # Генерируем отчёт в любом случае
       - name: Generate Allure Report
         run: mvn allure:report
         if: always()
 
-      # Сохраняем артефакт в любом случае
       - name: Upload Allure Report
         uses: actions/upload-artifact@v4
         with:
