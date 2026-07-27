@@ -9,16 +9,36 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
 
 /**
- * Класс шагов для работы с API Reqres.
- * Содержит методы для отправки запросов и валидации ответов.
- * Используется в тестах для формирования детализированного отчёта Allure.
+ * Класс шагов (Steps) для работы с API Reqres.
+ * <p>
+ * Реализует паттерн Page Object в упрощённой форме (Step Object). Класс закрывает сразу несколько пунктов твоего плана:
+ * <ul>
+ *     <li>инкапсуляция HTTP‑запросов (REST + DTO) — чистая архитектура автотестов;</li>
+ *     <li>единые методы валидации — проще поддерживать и переиспользовать в разных тестах;</li>
+ *     <li>удобная интеграция с Allure: каждый шаг теста вызывает один метод из этого класса;</li>
+ *     <li>разделение позитивных и негативных сценариев (с/без авторизации) — база для regression‑набора;</li>
+ *     <li>прозрачность для интервьюера: видно, где запрос, где проверка, и как они связаны.</li>
+ * </ul>
+ * <p>
+ * Используется в тестовых классах (например, {@link com.example.qatests.tests.ReqresSmokeTests})
+ * через поле {@code protected ReqresSteps steps}, инициализируемое в {@code @BeforeEach}.
+ *
+ * @author Команда проекта reqres-tests
+ * @version 1.0
+ * @since 1.0
  */
 public class ReqresSteps {
 
+    /**
+     * API‑ключ, необходимый для авторизации запросов к Reqres.
+     */
     private final String apiKey;
 
     /**
      * Конструктор для инициализации шагов с API‑ключом.
+     * <p>
+     * Ключ передаётся из базового тестового класса ({@link com.example.qatests.tests.BaseReqresTest})
+     * и используется во всех запросах, требующих авторизации.
      *
      * @param apiKey API‑ключ для авторизации запросов
      */
@@ -30,9 +50,16 @@ public class ReqresSteps {
 
     /**
      * Отправляет GET‑запрос для получения списка пользователей с пагинацией.
+     * <p>
+     * Включает:
+     * <ul>
+     *     <li>заголовок {@code x-api-key} с ключом авторизации;</li>
+     *     <li>query‑параметр {@code page} для выбора страницы;</li>
+     *     <li>логирование запроса/ответа (в зависимости от настройки {@link io.restassured.config.LogConfig}).</li>
+     * </ul>
      *
      * @param page номер запрашиваемой страницы
-     * @return ответ сервера в виде объекта Response
+     * @return ответ сервера в виде объекта {@link Response}
      */
     public Response requestUsersPage(int page) {
         return given()
@@ -45,10 +72,14 @@ public class ReqresSteps {
 
     /**
      * Отправляет POST‑запрос для регистрации пользователя с авторизацией.
+     * <p>
+     * Использует DTO {@link RegisterRequest} для формирования тела запроса.
+     * Это демонстрирует умение работать с сериализацией JSON и чистыми моделями данных —
+     * такой подход часто спрашивают на собеседованиях.
      *
      * @param email    email пользователя
      * @param password пароль пользователя
-     * @return ответ сервера в виде объекта Response
+     * @return ответ сервера в виде объекта {@link Response}
      */
     public Response registerUser(String email, String password) {
         var payload = new RegisterRequest(email, password);
@@ -63,10 +94,13 @@ public class ReqresSteps {
 
     /**
      * Отправляет POST‑запрос для логина пользователя с авторизацией.
+     * <p>
+     * Аналогично регистрации: использует DTO {@link LoginRequest},
+     * добавляет заголовок авторизации и отправляет запрос.
      *
      * @param email    email пользователя
      * @param password пароль пользователя
-     * @return ответ сервера в виде объекта Response
+     * @return ответ сервера в виде объекта {@link Response}
      */
     public Response loginUser(String email, String password) {
         var payload = new LoginRequest(email, password);
@@ -81,11 +115,13 @@ public class ReqresSteps {
 
     /**
      * Отправляет POST‑запрос для регистрации пользователя без авторизации.
-     * Используется для негативных проверок (ожидается 401).
+     * <p>
+     * Используется для негативных проверок: ожидается ответ 401 с ошибкой
+     * {@code missing_api_key}. Отсутствие заголовка {@code x-api-key} — ключевой момент.
      *
      * @param email    email пользователя
      * @param password пароль пользователя
-     * @return ответ сервера в виде объекта Response
+     * @return ответ сервера в виде объекта {@link Response}
      */
     public Response registerUserWithoutAuth(String email, String password) {
         var payload = new RegisterRequest(email, password);
@@ -99,11 +135,13 @@ public class ReqresSteps {
 
     /**
      * Отправляет POST‑запрос для логина пользователя без авторизации.
-     * Используется для негативных проверок (ожидается 401).
+     * <p>
+     * Аналогичен предыдущему методу: нет заголовка авторизации, ожидается 401.
+     * Позволяет покрыть негативные сценарии для обоих основных эндпоинтов API.
      *
      * @param email    email пользователя
      * @param password пароль пользователя
-     * @return ответ сервера в виде объекта Response
+     * @return ответ сервера в виде объекта {@link Response}
      */
     public Response loginUserWithoutAuth(String email, String password) {
         var payload = new LoginRequest(email, password);
@@ -115,20 +153,25 @@ public class ReqresSteps {
                 .post(ReqresEndpoints.LOGIN);
     }
 
-    // --- Методы проверок (новые) ---
+    // --- Методы проверок (Assertions) ---
 
     /**
-     * Проверяет, что статус код ответа соответствует ожидаемому.
+     * Проверяет, что статус‑код ответа соответствует ожидаемому значению.
+     * <p>
+     * Базовая валидация любого HTTP‑запроса. На собеседовании часто просят
+     * показать, как проверяется статус, и этот метод — готовый пример.
      *
      * @param response      объект ответа от сервера
-     * @param expectedCode  ожидаемый HTTP‑статус код
+     * @param expectedCode  ожидаемый HTTP‑статус‑код
      */
     public void assertStatusCode(Response response, int expectedCode) {
         response.then().statusCode(expectedCode);
     }
 
     /**
-     * Проверяет, что поле page в ответе соответствует ожидаемому значению.
+     * Проверяет, что поле {@code page} в ответе соответствует ожидаемому значению.
+     * <p>
+     * Валидирует пагинацию — важный сценарий для API‑тестов.
      *
      * @param response      объект ответа от сервера
      * @param expectedPage  ожидаемое значение страницы
@@ -138,7 +181,9 @@ public class ReqresSteps {
     }
 
     /**
-     * Проверяет, что поле per_page в ответе соответствует ожидаемому значению.
+     * Проверяет, что поле {@code per_page} в ответе соответствует ожидаемому значению.
+     * <p>
+     * Подтверждает, что API возвращает корректный размер страницы.
      *
      * @param response        объект ответа от сервера
      * @param expectedPerPage ожидаемое значение per_page
@@ -148,7 +193,9 @@ public class ReqresSteps {
     }
 
     /**
-     * Проверяет, что количество элементов в массиве data соответствует ожидаемому.
+     * Проверяет, что количество элементов в массиве {@code data} соответствует ожидаемому.
+     * <p>
+     * Гарантирует, что пагинация возвращает ровно столько записей, сколько заявлено.
      *
      * @param response      объект ответа от сервера
      * @param expectedCount ожидаемое количество записей в data
@@ -158,7 +205,10 @@ public class ReqresSteps {
     }
 
     /**
-     * Проверяет, что в ответе присутствует поле id (не null).
+     * Проверяет, что в ответе присутствует поле {@code id} и оно не равно null.
+     * <p>
+     * Часто требуется в позитивных тестах регистрации, чтобы убедиться,
+     * что сервер создал ресурс и присвоил ему идентификатор.
      *
      * @param response объект ответа от сервера
      */
@@ -167,7 +217,10 @@ public class ReqresSteps {
     }
 
     /**
-     * Проверяет, что в ответе присутствует поле token (не null).
+     * Проверяет, что в ответе присутствует поле {@code token} и оно не равно null.
+     * <p>
+     * Ключевая проверка для сценариев авторизации: сервер должен вернуть токен
+     * при успешном логине.
      *
      * @param response объект ответа от сервера
      */
@@ -176,7 +229,10 @@ public class ReqresSteps {
     }
 
     /**
-     * Проверяет, что в ответе присутствует ошибка 'missing_api_key'.
+     * Проверяет, что в ответе присутствует ошибка {@code missing_api_key}.
+     * <p>
+     * Специфичная проверка для негативных сценариев: подтверждает, что API корректно
+     * отклоняет запросы без ключа авторизации.
      *
      * @param response объект ответа от сервера
      */
