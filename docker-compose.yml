@@ -1,0 +1,11 @@
+version: "3.8"
+
+services:
+  allure-report:
+    image: frankescobar/allure-docker-service
+    container_name: allure-report
+    ports:
+      - "5050:5050"
+    volumes:
+      - ./target/allure-results:/app/allure-results
+      - ./allure-reports:/app/allure-reports

@@ -154,6 +154,31 @@ mvn allure:report
 
 ---
 
+## 🐳 Docker (локальное окружение для отчётов)
+Важно: Docker используется только локально для удобного просмотра Allure‑отчётов. В CI (GitHub Actions) Docker Compose не применяется — там отчёты формируются как артефакты пайплайна.
+
+Просмотр Allure‑отчёта через Docker Compose
+Подними Allure Report Server:
+
+```bash
+docker compose up -d
+```
+Запусти тесты, чтобы появились результаты:
+
+```bash
+mvn clean test
+```
+
+Открой отчёт в браузере: http://localhost:5050
+Docker автоматически берёт результаты из target/allure-results и генерирует HTML‑отчёт в allure-reports.
+
+💡 Если Docker Desktop не установлен — этот шаг можно пропустить. 
+Для просмотра отчётов используй: 
+```bash
+mvn allure:serve
+```
+---
+
 ## 🧪 CI/CD (GitHub Actions)
 
 Проект настроен на автоматический запуск тестов при пуше в ветку `main` или открытии Pull Request.
